@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Global Time Sync | Cape Town & Creston</title>
+  <title>Global Time Sync | South Africa & Canada</title>
   <style>
     :root {
       --bg-color: #0f172a;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --accent-cpt: #38bdf8;
-      --accent-creston: #a78bfa;
-      --rim-color: rgba(56, 189, 248, 0.5);
+      --accent-sa: #38bdf8;
+      --accent-can: #a78bfa;
     }
 
     * {
@@ -34,7 +33,7 @@
 
     header {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
     }
 
     header h1 {
@@ -48,7 +47,39 @@
       font-size: 0.9rem;
     }
 
-    /* Digital Time Displays */
+    .controls {
+      background: #1e293b;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .controls label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .controls input {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--text-main);
+      padding: 0.5rem;
+      border-radius: 6px;
+      width: 70px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .controls input:focus {
+      outline: none;
+      border-color: var(--accent-can);
+    }
+
     .displays {
       display: flex;
       gap: 2rem;
@@ -68,8 +99,8 @@
       border-top: 3px solid transparent;
     }
 
-    .cpt-box { border-color: var(--accent-cpt); }
-    .creston-box { border-color: var(--accent-creston); }
+    .sa-box { border-color: var(--accent-sa); }
+    .can-box { border-color: var(--accent-can); }
 
     .display-box h2 {
       font-size: 0.85rem;
@@ -85,7 +116,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Clock Face & Dial Container */
     .clock-container {
       position: relative;
       width: 320px;
@@ -93,7 +123,6 @@
       margin: 0 auto;
     }
 
-    /* Static Outer 12-Hour Clock */
     .clock-face {
       position: absolute;
       inset: 0;
@@ -111,14 +140,13 @@
       font-size: 1.1rem;
     }
 
-    /* Interactive Inner Dial */
     .dial {
       position: absolute;
-      inset: 45px; /* Sits slightly inside the numbers */
+      inset: 45px; 
       border-radius: 50%;
       background: #1e293b;
       cursor: grab;
-      touch-action: none; /* Prevents scroll when dragging on mobile */
+      touch-action: none; 
       box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 10px 15px -3px rgba(0,0,0,0.3);
       transition: box-shadow 0.2s ease;
     }
@@ -128,19 +156,15 @@
       box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 5px 5px -3px rgba(0,0,0,0.5);
     }
 
-    /* 9-Hour Highlight Segment (270 degrees) */
     .rim-highlight {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      /* Spans from Creston (3 o'clock / 90deg) clockwise to Cape Town (12 o'clock / 360deg) */
-      background: conic-gradient(from 90deg, rgba(167, 139, 250, 0.4) 0deg, rgba(56, 189, 248, 0.6) 270deg, transparent 270deg);
       -webkit-mask: radial-gradient(transparent 62%, black 63%);
       mask: radial-gradient(transparent 62%, black 63%);
       pointer-events: none;
     }
 
-    /* City Markers on the Dial */
     .city-marker {
       position: absolute;
       background: #0f172a;
@@ -148,23 +172,17 @@
       border-radius: 6px;
       font-size: 0.75rem;
       font-weight: bold;
-      pointer-events: none; /* Let drag events pass through */
+      pointer-events: none; 
     }
 
-    /* Cape Town sits at the leading edge (12 o'clock position relative to dial) */
-    .cpt-marker {
-      top: 0; left: 50%;
-      transform: translate(-50%, -50%);
-      border: 1px solid var(--accent-cpt);
-      color: var(--accent-cpt);
+    .sa-marker {
+      border: 1px solid var(--accent-sa);
+      color: var(--accent-sa);
     }
 
-    /* Creston sits 9 hours behind / 270 degrees behind (3 o'clock position relative to dial) */
-    .creston-marker {
-      top: 50%; right: 0;
-      transform: translate(50%, -50%);
-      border: 1px solid var(--accent-creston);
-      color: var(--accent-creston);
+    .can-marker {
+      border: 1px solid var(--accent-can);
+      color: var(--accent-can);
     }
 
     .instructions {
@@ -179,89 +197,104 @@
 
   <header>
     <h1>Global Time Sync</h1>
-    <p>Cape Town (SAST) & Creston (MST)</p>
+    <p>South Africa & Canada</p>
   </header>
 
+  <div class="controls">
+    <label for="gap-input">Hours Canada is behind:</label>
+    <input type="number" id="gap-input" value="8" min="0" max="24" step="0.5">
+  </div>
+
   <div class="displays">
-    <div class="display-box cpt-box">
-      <h2>Cape Town</h2>
-      <div id="cpt-time" class="time">--:--</div>
+    <div class="display-box sa-box">
+      <h2>South Africa</h2>
+      <div id="sa-time" class="time">--:--</div>
     </div>
-    <div class="display-box creston-box">
-      <h2>Creston</h2>
-      <div id="creston-time" class="time">--:--</div>
+    <div class="display-box can-box">
+      <h2>Canada</h2>
+      <div id="can-time" class="time">--:--</div>
     </div>
   </div>
 
   <div class="clock-container">
     <div class="clock-face" id="clock-face"></div>
     <div class="dial" id="dial">
-      <div class="rim-highlight"></div>
-      <div class="city-marker cpt-marker" id="cpt-marker">Willie</div>
-      <div class="city-marker creston-marker" id="creston-marker">Renae</div>
+      <div class="rim-highlight" id="rim-highlight"></div>
+      <div class="city-marker sa-marker" id="sa-marker">SA</div>
+      <div class="city-marker can-marker" id="can-marker">CAN</div>
     </div>
   </div>
 
   <p class="instructions">Click and drag the inner circle to rotate the time.</p>
 
   <script>
-    // --- 1. Construct the Static Outer Clock Face ---
     const clockFace = document.getElementById('clock-face');
-    const radius = 135; // px distance from center for the numbers
+    const radius = 135; 
 
     for (let i = 1; i <= 12; i++) {
-      const angle = i * 30; // 360 / 12 = 30 degrees per hour
+      const angle = i * 30;
       const num = document.createElement('div');
       num.className = 'clock-number';
       num.textContent = i;
-      
-      // Position evenly around the circle, keeping the text upright
       num.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px) rotate(-${angle}deg)`;
       clockFace.appendChild(num);
     }
 
-    // --- 2. Initialize Current Time Logic ---
-    let currentRotation = 0; // Cumulative degrees
+    let currentRotation = 0;
+    let timeGap = 8; 
 
-    function initTime() {
-      // Cape Town is UTC+2, Creston is UTC-7 (no DST observed)
-      const now = new Date();
+    function applyTimeGap() {
+      timeGap = parseFloat(document.getElementById('gap-input').value) || 0;
       
-      // Calculate absolute UTC
-      const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+      let visualHoursAhead = (12 - (timeGap % 12)) % 12;
+      let gapAngle = visualHoursAhead * 30; 
+
+      const saMarker = document.getElementById('sa-marker');
+      saMarker.style.left = `50%`;
+      saMarker.style.top = `0%`; 
+
+      const canMarker = document.getElementById('can-marker');
+      let rad = gapAngle * (Math.PI / 180);
+      let left = 50 + (50 * Math.sin(rad)); 
+      let top = 50 - (50 * Math.cos(rad));
       
-      // Calculate Cape Town Time
-      const cptTime = new Date(utcMs + (2 * 3600000));
-      
-      // Convert to decimal hours for rotation
-      const initialHours = cptTime.getHours() + cptTime.getMinutes() / 60;
-      
-      // Set the initial dial rotation (1 hour = 30 degrees)
-      currentRotation = initialHours * 30;
+      canMarker.style.left = `${left}%`;
+      canMarker.style.top = `${top}%`;
+
+      const rim = document.getElementById('rim-highlight');
+      const span = 360 - gapAngle;
+      rim.style.background = `conic-gradient(from ${gapAngle}deg, rgba(167, 139, 250, 0.4) 0deg, rgba(56, 189, 248, 0.6) ${span}deg, transparent ${span}deg)`;
+
       updateDisplay();
     }
 
-    // --- 3. Format & Update Display ---
+    document.getElementById('gap-input').addEventListener('input', applyTimeGap);
+
+    function initTime() {
+      const now = new Date();
+      const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const saTime = new Date(utcMs + (2 * 3600000));
+      const initialHours = saTime.getHours() + saTime.getMinutes() / 60;
+      
+      currentRotation = initialHours * 30;
+      applyTimeGap(); 
+    }
+
     function updateDisplay() {
-      // Rotate the physical dial
       const dial = document.getElementById('dial');
       dial.style.transform = `rotate(${currentRotation}deg)`;
 
-      // Keep the marker text readable by counter-rotating them
-      document.getElementById('cpt-marker').style.transform = `translate(-50%, -50%) rotate(${-currentRotation}deg)`;
-      document.getElementById('creston-marker').style.transform = `translate(50%, -50%) rotate(${-currentRotation}deg)`;
+      document.getElementById('sa-marker').style.transform = `translate(-50%, -50%) rotate(${-currentRotation}deg)`;
+      document.getElementById('can-marker').style.transform = `translate(-50%, -50%) rotate(${-currentRotation}deg)`;
 
-      // Calculate Cape Town Decimal Time (Normalize negative tracking safely to a 24-hr loop)
-      let cptDecimal = (currentRotation / 30) % 24;
-      if (cptDecimal < 0) cptDecimal += 24;
+      let saDecimal = (currentRotation / 30) % 24;
+      if (saDecimal < 0) saDecimal += 24;
 
-      // Creston is exactly 9 hours behind Cape Town
-      let crestonDecimal = (cptDecimal - 9) % 24;
-      if (crestonDecimal < 0) crestonDecimal += 24;
+      let canDecimal = (saDecimal - timeGap) % 24;
+      if (canDecimal < 0) canDecimal += 24;
 
-      // Update the Digital Readouts
-      document.getElementById('cpt-time').textContent = formatTime(cptDecimal);
-      document.getElementById('creston-time').textContent = formatTime(crestonDecimal);
+      document.getElementById('sa-time').textContent = formatTime(saDecimal);
+      document.getElementById('can-time').textContent = formatTime(canDecimal);
     }
 
     function formatTime(decimalHours) {
@@ -276,7 +309,6 @@
       return `${displayHrs}:${displayMins} ${ampm}`;
     }
 
-    // --- 4. Drag & Interaction Logic ---
     const dial = document.getElementById('dial');
     let isDragging = false;
     let lastAngle = 0;
@@ -294,14 +326,12 @@
       const rect = dial.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
-      
-      // Calculate starting angle (Math.atan2 calculates relative to standard Cartesian East / 3 o'clock)
       lastAngle = Math.atan2(pos.y - centerY, pos.x - centerX) * 180 / Math.PI;
     }
 
     function onDragMove(e) {
       if (!isDragging) return;
-      if (e.cancelable) e.preventDefault(); // Stop mobile browsers from scrolling while spinning
+      if (e.cancelable) e.preventDefault(); 
 
       const pos = getEventPos(e);
       const rect = dial.getBoundingClientRect();
@@ -311,13 +341,11 @@
       const angle = Math.atan2(pos.y - centerY, pos.x - centerX) * 180 / Math.PI;
       let diff = angle - lastAngle;
 
-      // Handle the jump when angle crosses the -180/180 degree Cartesian boundary
       if (diff > 180) diff -= 360;
       if (diff < -180) diff += 360;
 
       currentRotation += diff;
       lastAngle = angle;
-      
       updateDisplay();
     }
 
@@ -325,17 +353,13 @@
       isDragging = false;
     }
 
-    // Mouse Events
     dial.addEventListener('mousedown', onDragStart);
     window.addEventListener('mousemove', onDragMove);
     window.addEventListener('mouseup', onDragEnd);
-
-    // Touch Events (passive: false is necessary to allow e.preventDefault() during move)
     dial.addEventListener('touchstart', onDragStart, { passive: false });
     window.addEventListener('touchmove', onDragMove, { passive: false });
     window.addEventListener('touchend', onDragEnd);
 
-    // Boot the app
     initTime();
   </script>
 </body>
